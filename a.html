@@ -1,10 +1,330 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <meta charset="utf-8">
-        <title>我的網站</title>
-    </head>
-    <body>
-        <h1>Hiiiiiiii</h1>
-    </body>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>今天，全世界只有你知道真相</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:#10151c;
+  color:#e8e5df;
+  font-family:"Noto Serif TC","Microsoft JhengHei",serif;
+  line-height:1.9;
+}
+.container{max-width:850px;margin:auto;padding:25px 20px 60px}
+header{text-align:center;padding:35px 10px 25px}
+.tag{color:#b59a68;letter-spacing:4px;font-size:12px}
+h1{font-size:clamp(27px,6vw,43px);line-height:1.5;margin:15px 0}
+.subtitle{color:#9da5ae;font-size:14px}
+.panel{
+  background:#1a222c;
+  border:1px solid #35404c;
+  border-radius:12px;
+  padding:25px;
+  margin:18px 0;
+  box-shadow:0 10px 30px #0004;
+}
+h2{font-size:21px;color:#d1b77f;margin-top:0}
+p{font-size:16px}
+.muted{color:#9ca5af;font-size:13px}
+button{
+  width:100%;
+  padding:13px 16px;
+  margin:8px 0;
+  background:#293541;
+  color:#eee9df;
+  border:1px solid #526071;
+  border-radius:7px;
+  font-size:15px;
+  text-align:left;
+  cursor:pointer;
+  transition:.2s;
+}
+button:hover{background:#43505e;border-color:#c0a36b}
+button.primary{
+  background:#8d7449;
+  color:#fff;
+  border-color:#b99c68;
+  text-align:center;
+}
+button.primary:hover{background:#a48a5c}
+button:disabled{opacity:.4;cursor:not-allowed}
+.hidden{display:none!important}
+.progress{
+  height:5px;background:#303944;border-radius:5px;
+  overflow:hidden;margin:15px 0;
+}
+.progress div{height:100%;width:0;background:#b99c68;transition:.3s}
+.evidence{
+  padding:12px 15px;
+  margin:9px 0;
+  background:#222d38;
+  border-left:3px solid #b99c68;
+  border-radius:4px;
+}
+.evidence strong{color:#d4bd8e}
+.choices{margin-top:20px}
+.note{
+  background:#121920;border:1px dashed #59616a;
+  padding:15px;border-radius:8px;color:#c6cbd0;
+}
+footer{text-align:center;color:#69737e;font-size:12px;margin-top:40px}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+  <div class="tag">A MYSTERY STORY · INTERACTIVE GAME</div>
+  <h1>今天，全世界只有你知道真相</h1>
+  <div class="subtitle">一場關於記憶、謊言與消失的 24 小時</div>
+</header>
+
+<section id="start" class="panel">
+  <h2>故事開始之前</h2>
+  <p>
+    你醒來時，窗外正下著雨。<br>
+    手機螢幕亮著，一則未讀訊息停留在最上方。
+  </p>
+  <div class="note">
+    「如果有人問起昨天晚上，就說你一直待在家裡。」
+  </div>
+  <p>
+    你盯著這段訊息看了很久。<br>
+    發送時間是凌晨 02:17。<br>
+    發送者是你自己。
+  </p>
+  <p class="muted">
+    遊戲時間：約 5 分鐘<br>
+    請仔細閱讀線索，你的選擇將影響最後的真相。
+  </p>
+  <button class="primary" onclick="begin()">開始調查</button>
+</section>
+
+<section id="game" class="hidden">
+  <div class="progress"><div id="bar"></div></div>
+  <div class="muted" id="stageText">第一章</div>
+
+  <div class="panel">
+    <h2 id="sceneTitle"></h2>
+    <div id="story"></div>
+    <div id="choices" class="choices"></div>
+  </div>
+
+  <div class="panel">
+    <h2>已找到的線索</h2>
+    <div id="evidenceList" class="muted">目前還沒有找到任何線索。</div>
+  </div>
+</section>
+
+<section id="ending" class="panel hidden">
+  <div class="tag">THE END</div>
+  <h1 id="endingTitle"></h1>
+  <div id="endingText"></div>
+  <button class="primary" onclick="restart()">重新開始</button>
+</section>
+
+<footer>《今天，全世界只有你知道真相》</footer>
+</div>
+
+<script>
+const scenes = [
+{
+ title:"第一章：不屬於你的錄音",
+ text:`
+ <p>早上 08:30。你坐在床邊，反覆播放那段錄音。</p>
+ <p>錄音裡是你的聲音，背景有雨聲，還有一聲很輕的關門聲。</p>
+ <div class="note">「不要相信第一個來找你的人。」</div>
+ <p>錄音到這裡就結束了。</p>
+ <p>你打開手機，發現昨晚有一通長達 24 分鐘的通話紀錄，但通話對象顯示未知。</p>
+ `,
+ choices:[
+  {text:"仔細聽錄音的背景聲音",e:"錄音線索",next:1},
+  {text:"查看那通 24 分鐘的通話",e:"通話紀錄",next:1},
+  {text:"先查看好友傳來的訊息",e:"好友訊息",next:1}
+ ]
+},
+{
+ title:"第二章：照片裡的另一個人",
+ text:`
+ <p>你走到桌前，發現桌面上多了一張照片。</p>
+ <p>照片是在一間咖啡店拍的。窗外正在下雨，桌上有兩杯咖啡。</p>
+ <p>其中一杯還沒有人喝過。</p>
+ <p>照片背面寫著一句話：</p>
+ <div class="note">「你答應過，不會讓那份資料消失。」</div>
+ <p>你完全想不起來自己曾經去過那裡。</p>
+ `,
+ choices:[
+  {text:"查看照片上的咖啡店位置",e:"咖啡店照片",next:2},
+  {text:"翻找桌上的收據",e:"咖啡店收據",next:2},
+  {text:"打電話詢問好友",e:"好友通話",next:2}
+ ]
+},
+{
+ title:"第三章：不一致的證詞",
+ text:`
+ <p>下午，你終於收到好友的回覆。</p>
+ <div class="note">「昨天晚上你確實有出門，但我不確定你去了哪裡。先不要告訴警官，好嗎？」</div>
+ <p>幾分鐘後，另一則訊息出現。</p>
+ <div class="note">「去找咖啡店的監視器。你會知道那 24 分鐘發生了什麼。」</div>
+ <p>發訊息的人沒有留下其他解釋。</p>
+ <p>你開始懷疑，自己是不是一直被刻意隱瞞某件事。</p>
+ `,
+ choices:[
+  {text:"相信好友，暫時不聯絡警官",e:"好友的證詞",next:3,flag:"friend"},
+  {text:"前往咖啡店尋找監視器",e:"監視器線索",next:3,flag:"camera"},
+  {text:"直接聯絡警官",e:"調查紀錄",next:3,flag:"police"}
+ ]
+},
+{
+ title:"第四章：消失的資料",
+ text:`
+ <p>晚上，你終於找到一份被折起來的手寫時間表。</p>
+ <p>上面記錄著昨天晚上的幾個時間點：</p>
+ <div class="note">
+  21:10　抵達咖啡店<br>
+  21:26　收到資料<br>
+  21:42　通話結束<br>
+  22:05　離開現場
+ </div>
+ <p>你想起那通 24 分鐘的電話。</p>
+ <p>那晚失蹤者留下了一份重要資料，而原始紀錄似乎遭到修改。</p>
+ <p>你當時曾經保留一份副本。可是現在，沒有人承認看過它。</p>
+ <p>手機再次亮起。這次是警官傳來的訊息：</p>
+ <div class="note">「我們需要知道昨天晚上你去了哪裡。請不要再隱瞞。」</div>
+ `,
+ choices:[
+  {text:"交出自己找到的所有線索",e:"手寫時間表",next:4,flag:"truth"},
+  {text:"先保留副本，繼續調查",e:"資料副本",next:4,flag:"secret"},
+  {text:"相信好友的說法，刪除訊息",e:"刪除紀錄",next:4,flag:"hide"}
+ ]
+}
+];
+
+let current=0;
+let found=[];
+let flags={};
+let locked=false;
+
+function begin(){
+ document.getElementById("start").classList.add("hidden");
+ document.getElementById("game").classList.remove("hidden");
+ render();
+}
+
+function render(){
+ locked=false;
+ const s=scenes[current];
+ document.getElementById("sceneTitle").textContent=s.title;
+ document.getElementById("story").innerHTML=s.text;
+ document.getElementById("stageText").textContent=
+ "調查進度："+(current+1)+" / 4";
+ document.getElementById("bar").style.width=
+ ((current+1)/4*100)+"%";
+
+ const box=document.getElementById("choices");
+ box.innerHTML="";
+ s.choices.forEach((choice)=>{
+  const b=document.createElement("button");
+  b.textContent=choice.text;
+  b.onclick=()=>choose(choice);
+  box.appendChild(b);
+ });
+ updateEvidence();
+}
+
+function choose(choice){
+ if(locked)return;
+ locked=true;
+
+ if(choice.e&&!found.includes(choice.e)){
+  found.push(choice.e);
+ }
+
+ if(choice.flag){
+  flags[choice.flag]=true;
+ }
+
+ if(choice.next===4){
+  setTimeout(showEnding,300);
+  return;
+ }
+
+ current=choice.next;
+ setTimeout(render,250);
+}
+
+function updateEvidence(){
+ const box=document.getElementById("evidenceList");
+ if(found.length===0){
+  box.textContent="目前還沒有找到任何線索。";
+  return;
+ }
+ box.innerHTML="";
+ found.forEach(item=>{
+  const div=document.createElement("div");
+  div.className="evidence";
+  div.innerHTML="<strong>◆ "+item+"</strong>";
+  box.appendChild(div);
+ });
+}
+
+function showEnding(){
+ document.getElementById("game").classList.add("hidden");
+ document.getElementById("ending").classList.remove("hidden");
+
+ let title="";
+ let text="";
+
+ if(flags.truth && found.length>=3){
+  title="結局一：真相沒有消失";
+  text=`
+  <p>你決定交出所有線索。</p>
+  <p>警官重新比對資料後，發現原始紀錄確實遭到修改，而你保留的副本成為調查的重要關鍵。</p>
+  <p>你終於想起那晚的最後一句話：</p>
+  <div class="note">「如果我忘記了，就請你替我記得。」</div>
+  <p>你不知道自己為什麼會忘記那 24 小時。</p>
+  <p>但至少，真相不再只有你一個人知道。</p>`;
+ }
+ else if(flags.secret){
+  title="結局二：唯一的副本";
+  text=`
+  <p>你沒有把所有資料交出去。</p>
+  <p>你把副本藏在一個只有自己知道的位置，並重新確認檔案完整。</p>
+  <p>你終於明白，錄音裡的自己不是要你說謊，而是在提醒你：不要讓證據再次消失。</p>
+  <div class="note">「有些真相，必須先被保留下來。」</div>
+  <p>你關掉手機。明天，你會再做一次決定。</p>`;
+ }
+ else{
+  title="結局三：沒有說出口的秘密";
+  text=`
+  <p>你選擇暫時不說出真相。</p>
+  <p>訊息被刪除了，資料也沒有交出去。</p>
+  <p>所有人似乎都恢復了平靜，只有你知道，有一段 24 小時從未真正結束。</p>
+  <p>凌晨 02:17，手機再次響起。</p>
+  <div class="note">「如果有人問起昨天晚上，就說你一直待在家裡。」</div>
+  <p>這一次，你知道那不是第一次收到這段訊息。</p>`;
+ }
+
+ document.getElementById("endingTitle").textContent=title;
+ document.getElementById("endingText").innerHTML=
+ text+"<p class='muted'>本次找到的線索："+found.length+" 項</p>";
+}
+
+function restart(){
+ current=0;
+ found=[];
+ flags={};
+ locked=false;
+ document.getElementById("ending").classList.add("hidden");
+ document.getElementById("start").classList.remove("hidden");
+ document.getElementById("bar").style.width="0";
+}
+</script>
+</body>
 </html>
+
+
